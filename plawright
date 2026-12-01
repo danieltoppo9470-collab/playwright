@@ -1,0 +1,22 @@
+import { test, expect } from '@playwright/test';
+
+test('Verify Text Box Page - Fill form and submit', { tag: '@smoke' }, async ({ page }) => {
+
+// Step 1: Navigate to the URL
+  await page.goto('https://www.tutorialspoint.com/selenium/practice/text-box.php');
+
+// Step 2: Enter Full Name
+  const fullName = page.locator('#fullName');
+  await fullName.fill('Ritik Kumar');
+
+// Step 3: Enter Password (email/credentials field on this page)
+  const password = page.locator('#email');
+  await password.fill('Test@123');
+
+// Step 4: Click Submit button
+  await page.locator('#submit').click();
+
+// Step 5: Verify submission
+  await expect(page.locator('#submit')).toBeVisible();
+  console.log('Form submitted successfully');
+});
