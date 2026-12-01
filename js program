@@ -1,0 +1,6 @@
+// Storing first name and last name in variables
+let firstName = "John"
+let lastName = "Doe"
+
+// Printing the full name in the console
+console.log("Full Name: " + firstName + " " + lastName)
