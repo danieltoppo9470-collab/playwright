@@ -1,0 +1,13 @@
+import { test, expect } from '@playwright/test';
+
+test('Login test @sanity', async ({ page }) => {
+    await page.goto('https://example.com');
+});
+
+test('Home page test @smoke', async ({ page }) => {
+    await page.goto('https://example.com');
+});
+
+npx playwright test --grep @sanity --list
+
+npx playwright test --grep "@sanity|@smoke"
