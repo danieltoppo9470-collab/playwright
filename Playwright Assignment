@@ -1,0 +1,73 @@
+
+import { test, expect } from '@playwright/test';
+
+test.describe('Automation Course Filters', () => {
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto('https://practicetestautomation.com/practice-test-table/');
+  });
+
+  test('Verify Language Filter', async ({ page }) => {
+
+    const javaRadio = page.getByLabel('Java');
+
+    await javaRadio.check();
+
+    await expect(javaRadio).toBeChecked();
+  });
+
+  test('Verify Level Filter', async ({ page }) => {
+
+    const beginner = page.getByLabel('Beginner');
+    const intermediate = page.getByLabel('Intermediate');
+    const advanced = page.getByLabel('Advanced');
+
+    await intermediate.uncheck();
+    await advanced.uncheck();
+
+    await expect(beginner).toBeChecked();
+    await expect(intermediate).not.toBeChecked();
+    await expect(advanced).not.toBeChecked();
+  });
+
+  test('Verify Minimum Enrollments Filter', async ({ page }) => {
+
+    const enrollment = page.locator('select').first();
+
+    await enrollment.selectOption({ label: '10,000+' });
+
+    await expect(enrollment).toHaveValue('10000');
+  });
+
+  test('Verify Combined Filters', async ({ page }) => {
+
+    const python = page.getByLabel('Python');
+    const intermediate = page.getByLabel('Intermediate');
+    const advanced = page.getByLabel('Advanced');
+    const enrollment = page.locator('select').first();
+
+    await python.check();
+    await intermediate.uncheck();
+    await advanced.uncheck();
+    await enrollment.selectOption({ label: '10,000+' });
+
+    await expect(python).toBeChecked();
+    await expect(intermediate).not.toBeChecked();
+    await expect(advanced).not.toBeChecked();
+    await expect(enrollment).toHaveValue('10000');
+
+  });
+
+});
+
+Filter	               Assertion
+Java checkbox/radio	   toBeChecked()
+Python checkbox/radio	 toBeChecked()
+Beginner	             toBeChecked()
+Intermediate	         not.toBeChecked()
+Advanced	             not.toBeChecked()
+Enrollment dropdown	   toHaveValue('10000')
+
+
+npx playwright test FilterTest.spec.ts
+
