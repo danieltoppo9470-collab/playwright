@@ -1,0 +1,41 @@
+import { test, expect } from '@playwright/test';
+
+test.describe('HomePage Testcases', () => {
+
+test.beforeAll(async () => {
+    // Runs once before ALL tests in this describe block (e.g., global setup, API login, seeding test data)
+    console.log('Setup: HomePage suite started');
+  });
+
+test.beforeEach(async ({ page }) => {
+    // Runs before EACH test (fresh navigation so every test starts clean)
+    console.log('Hook: beforeEach - navigating to HomePage');
+    await page.goto('https://your-app.com/home');
+  });
+
+test.afterEach(async ({ page }, testInfo) => {
+    // Runs after EACH test (cleanup, screenshot on failure)
+    console.log(`Hook: afterEach - ${testInfo.title} finished (${testInfo.status})`);
+    if (testInfo.status !== testInfo.passed) {
+      await page.screenshot({ path: `screenshots/${testInfo.title.replace(/\s+/g, '_')}.png` });
+    }
+  });
+
+test.afterAll(async () => {
+    // Runs once after ALL tests complete (e.g., logout, teardown)
+    console.log('Teardown: HomePage suite finished');
+  });
+
+test('should display the HomePage title', async ({ page }) => {
+    await expect(page).toHaveTitle(/Home/);
+  });
+
+test('should have the main logo visible', async ({ page }) => {
+    await expect(page.getByRole('img', { name: /logo/i })).toBeVisible();
+  });
+
+test('should navigate to LoginPage when clicking Login', async ({ page }) => {
+    await page.getByRole('link', { name: /login/i }).click();
+    await expect(page).toHaveURL(/.*login/);
+  });
+});
