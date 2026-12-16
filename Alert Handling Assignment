@@ -1,0 +1,53 @@
+import { test, expect, Page, Dialog } from '@playwright/test';
+
+test.describe('Alert Handling Assignment @alerts', () => {
+  let page: Page;
+
+test.beforeAll(async () => { console.log('beforeAll: suite started'); });
+
+test.beforeEach(async ({ browser }) => {
+    page = await browser.newPage();
+    await page.goto('https://www.tutorialspoint.com/selenium/practice/alerts.php');
+  });
+
+test.afterEach(async ({}, testInfo) => { await page.close(); });
+  test.afterAll(async () => { console.log('afterAll: suite completed'); });
+
+// 1. Simple alert -> alert("Hello world!") -> accept (OK)
+  test('should handle the simple alert and accept it', async () => {
+    const dialogPromise: Promise<Dialog> = page.waitForEvent('dialog');
+    const clickPromise = page.getByRole('button', { name: 'Alert', exact: true }).click();
+    const dialog = await dialogPromise;
+
+expect(dialog.type()).toBe('alert');
+    expect(dialog.message()).toBe('Hello world!');
+    await dialog.accept();
+    await clickPromise;
+  });
+
+// 2. Confirm alert -> confirm("Press a button!") -> OK shows "You pressed OK!"
+  test('should handle the confirm alert by accepting (OK) and verify result text', async () => {
+    const dialogPromise: Promise<Dialog> = page.waitForEvent('dialog');
+    const clickPromise = page.locator('button[onclick="myDesk()"]').click();
+    const dialog = await dialogPromise;
+
+expect(dialog.type()).toBe('confirm');
+    expect(dialog.message()).toBe('Press a button!');
+    await dialog.accept();
+    await clickPromise;
+
+await expect(page.locator('#desk')).toHaveText('You pressed OK!');
+  });
+
+// 3. Prompt alert -> prompt("What is your name?") -> type name + OK
+  test('should handle the prompt alert, type text and accept it', async () => {
+    const dialogPromise: Promise<Dialog> = page.waitForEvent('dialog');
+    const clickPromise = page.locator('button[onclick="myPromp()"]').click();
+    const dialog = await dialogPromise;
+
+expect(dialog.type()).toBe('prompt');
+    expect(dialog.message()).toBe('What is your name?');
+    await dialog.accept('Vinoth'); // types text + clicks OK
+    await clickPromise;
+  });
+});
